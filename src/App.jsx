@@ -1,5 +1,9 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import emailjs from '@emailjs/browser';
+import profile from "./assets/Profile.png";
+import resume from "./assets/artithakur_resume.pdf";
+import dashboard from "./assets/dashboard.png";
+import { FaHeart, FaBars, FaTimes } from "react-icons/fa";
 
 function App() {
   const formRef = useRef();
@@ -11,14 +15,17 @@ function App() {
   });
   const [formStatus, setFormStatus] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [showImage, setShowImage] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState('home');
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    
+
     if (formStatus === 'error') {
       setFormStatus('');
     }
-    
+
     setFormData({
       ...formData,
       [name]: value
@@ -27,7 +34,7 @@ function App() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    
+
     if (!formData.name || !formData.email || !formData.message) {
       setFormStatus('error');
       setTimeout(() => setFormStatus(''), 3000);
@@ -36,9 +43,9 @@ function App() {
 
     setIsLoading(true);
 
-    const serviceId = 'service_jtrzoi4';
-    const templateId = 'template_gt47pyj';
-    const publicKey = '_QRdAB9Xv_uHwVsUU';
+    const serviceId = 'service_z30chcc';
+    const templateId = 'template_ur1faq6';
+    const publicKey = 'BBh7Ps7UYuaUT7g8l';
 
     const templateParams = {
       name: formData.name,
@@ -46,7 +53,7 @@ function App() {
       title: formData.subject || "Portfolio Contact",
       message: formData.message,
     };
-    
+
     emailjs.send(serviceId, templateId, templateParams, publicKey)
       .then(() => {
         setFormStatus('success');
@@ -62,526 +69,1180 @@ function App() {
       });
   };
 
-  return (
-    <div className="container">
+  const toggleMenu = () => {
+    setIsMenuOpen(!isMenuOpen);
+  };
 
-      {/* ===== NAVIGATION ===== */}
-      <nav className="navbar">
-        <div className="nav-logo">
-          <span className="logo-text">ST</span>
+  const closeMenu = () => {
+    setIsMenuOpen(false);
+  };
+
+  // Handle scroll to highlight active section
+  useEffect(() => {
+    const handleScroll = () => {
+      const sections = ['home', 'about', 'skills', 'certificates', 'projects', 'education', 'contact'];
+      const scrollPosition = window.scrollY + 100;
+
+      for (const section of sections) {
+        const element = document.getElementById(section);
+        if (element) {
+          const offsetTop = element.offsetTop;
+          const offsetHeight = element.offsetHeight;
+          if (scrollPosition >= offsetTop && scrollPosition < offsetTop + offsetHeight) {
+            setActiveSection(section);
+            break;
+          }
+        }
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  // Close menu on resize to desktop
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth >= 768) {
+        setIsMenuOpen(false);
+      }
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  // Prevent body scroll when mobile menu is open
+  useEffect(() => {
+    if (isMenuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
+  }, [isMenuOpen]);
+
+  return (
+    <div className="bg-slate-50 text-slate-900 font-sans antialiased overflow-x-hidden">
+
+      {/* ===== NAVBAR ===== */}
+      <nav className="fixed top-0 left-0 w-full bg-white/95 backdrop-blur-sm border-b border-gray-200 z-50">
+        <div className="max-w-[1200px] w-[92%] mx-auto flex justify-between items-center h-16 sm:h-20">
+          {/* Logo */}
+          <a
+            href="#home"
+            className="px-2 sm:px-3 py-2 rounded-lg font-bold text-xl sm:text-2xl
+             bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent
+             hover:bg-blue-50 transition-all duration-300
+             relative after:content-[''] after:absolute
+             after:bottom-0 after:left-0 after:w-0 after:h-0.5
+             after:bg-gradient-to-r after:from-purple-400 after:to-blue-400
+             after:transition-all after:duration-300 hover:after:w-full"
+          >
+            AT
+          </a>
+
+          {/* Desktop Navigation Links */}
+          <ul className="hidden md:flex items-center gap-4 lg:gap-8 list-none m-0 p-0">
+            <li><a href="#about" className={`text-gray-600 px-2 lg:px-3 py-2 rounded-lg font-medium text-xs lg:text-sm hover:bg-blue-50 hover:text-blue-600 transition-all duration-300 relative after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-gradient-to-r after:from-purple-400 after:to-blue-400 after:transition-all after:duration-300 hover:after:w-full ${activeSection === 'about' ? 'text-blue-600 after:w-full' : ''}`}>About</a></li>
+            <li><a href="#skills" className={`text-gray-600 px-2 lg:px-3 py-2 rounded-lg font-medium text-xs lg:text-sm hover:bg-blue-50 hover:text-blue-600 transition-all duration-300 relative after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-gradient-to-r after:from-purple-400 after:to-blue-400 after:transition-all after:duration-300 hover:after:w-full ${activeSection === 'skills' ? 'text-blue-600 after:w-full' : ''}`}>Skills</a></li>
+            <li><a href="#certificates" className={`text-gray-600 px-2 lg:px-3 py-2 rounded-lg font-medium text-xs lg:text-sm hover:bg-blue-50 hover:text-blue-600 transition-all duration-300 relative after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-gradient-to-r after:from-purple-400 after:to-blue-400 after:transition-all after:duration-300 hover:after:w-full ${activeSection === 'certificates' ? 'text-blue-600 after:w-full' : ''}`}>Certificates</a></li>
+            <li><a href="#projects" className={`text-gray-600 px-2 lg:px-3 py-2 rounded-lg font-medium text-xs lg:text-sm hover:bg-blue-50 hover:text-blue-600 transition-all duration-300 relative after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-gradient-to-r after:from-purple-400 after:to-blue-400 after:transition-all after:duration-300 hover:after:w-full ${activeSection === 'projects' ? 'text-blue-600 after:w-full' : ''}`}>Projects</a></li>
+            <li><a href="#education" className={`text-gray-600 px-2 lg:px-3 py-2 rounded-lg font-medium text-xs lg:text-sm hover:bg-blue-50 hover:text-blue-600 transition-all duration-300 relative after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-gradient-to-r after:from-purple-400 after:to-blue-400 after:transition-all after:duration-300 hover:after:w-full ${activeSection === 'education' ? 'text-blue-600 after:w-full' : ''}`}>Education</a></li>
+            <li><a href="#contact" className={`text-gray-600 px-2 lg:px-3 py-2 rounded-lg font-medium text-xs lg:text-sm hover:bg-blue-50 hover:text-blue-600 transition-all duration-300 relative after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-gradient-to-r after:from-purple-400 after:to-blue-400 after:transition-all after:duration-300 hover:after:w-full ${activeSection === 'contact' ? 'text-blue-600 after:w-full' : ''}`}>Contact</a></li>
+          </ul>
+
+          {/* Right Side Actions */}
+          <div className="flex items-center gap-2 sm:gap-4">
+            <a
+              href={resume}
+              download="Arti_Thakur_Resume.pdf"
+              className="hidden xs:inline-flex items-center px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl font-semibold transition-all duration-300 border border-gray-300 text-slate-900 bg-white hover:bg-gray-50 text-xs sm:text-sm"
+            >
+              <i className="fas fa-file-pdf mr-1 sm:mr-2"></i>
+              Resume
+            </a>
+
+            <button
+              className="md:hidden bg-none border-none text-2xl cursor-pointer p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              aria-label="Toggle menu"
+              onClick={toggleMenu}
+            >
+              {isMenuOpen ? <FaTimes className="text-gray-700" /> : <FaBars className="text-gray-700" />}
+            </button>
+          </div>
         </div>
-        <ul className="nav-links">
-          <li><a href="#about">About</a></li>
-          <li><a href="#skills">Skills</a></li>
-          <li><a href="#certificates">Certificates</a></li>
-          <li><a href="#projects">Projects</a></li>
-          <li><a href="#achievements">Achievements</a></li>
-          <li><a href="#contact">Contact</a></li>
-        </ul>
-        <button className="nav-toggle" aria-label="Toggle menu">
-          <i className="fas fa-bars"></i>
-        </button>
+
+        {/* Mobile Menu */}
+        <div className={`md:hidden fixed top-16 sm:top-20 left-0 w-full bg-white/95 backdrop-blur-sm border-b border-gray-200 shadow-lg transition-all duration-300 ease-in-out ${isMenuOpen ? 'max-h-[calc(100vh-64px)] opacity-100' : 'max-h-0 opacity-0 overflow-hidden'}`}>
+          <ul className="flex flex-col items-center py-4 px-4 list-none m-0">
+            <li className="w-full"><a href="#about" onClick={closeMenu} className={`block w-full text-center text-gray-600 px-4 py-3 rounded-lg font-medium text-sm hover:bg-blue-50 hover:text-blue-600 transition-all duration-300 ${activeSection === 'about' ? 'text-blue-600 bg-blue-50' : ''}`}>About</a></li>
+            <li className="w-full"><a href="#skills" onClick={closeMenu} className={`block w-full text-center text-gray-600 px-4 py-3 rounded-lg font-medium text-sm hover:bg-blue-50 hover:text-blue-600 transition-all duration-300 ${activeSection === 'skills' ? 'text-blue-600 bg-blue-50' : ''}`}>Skills</a></li>
+            <li className="w-full"><a href="#certificates" onClick={closeMenu} className={`block w-full text-center text-gray-600 px-4 py-3 rounded-lg font-medium text-sm hover:bg-blue-50 hover:text-blue-600 transition-all duration-300 ${activeSection === 'certificates' ? 'text-blue-600 bg-blue-50' : ''}`}>Certificates</a></li>
+            <li className="w-full"><a href="#projects" onClick={closeMenu} className={`block w-full text-center text-gray-600 px-4 py-3 rounded-lg font-medium text-sm hover:bg-blue-50 hover:text-blue-600 transition-all duration-300 ${activeSection === 'projects' ? 'text-blue-600 bg-blue-50' : ''}`}>Projects</a></li>
+            <li className="w-full"><a href="#education" onClick={closeMenu} className={`block w-full text-center text-gray-600 px-4 py-3 rounded-lg font-medium text-sm hover:bg-blue-50 hover:text-blue-600 transition-all duration-300 ${activeSection === 'education' ? 'text-blue-600 bg-blue-50' : ''}`}>Education</a></li>
+            <li className="w-full"><a href="#contact" onClick={closeMenu} className={`block w-full text-center text-gray-600 px-4 py-3 rounded-lg font-medium text-sm hover:bg-blue-50 hover:text-blue-600 transition-all duration-300 ${activeSection === 'contact' ? 'text-blue-600 bg-blue-50' : ''}`}>Contact</a></li>
+            <li className="w-full mt-2">
+              <a
+                href={resume}
+                download="Arti_Thakur_Resume.pdf"
+                onClick={closeMenu}
+                className="block w-full text-center px-4 py-3 rounded-xl font-semibold transition-all duration-300 border border-gray-300 text-slate-900 bg-white hover:bg-gray-50 text-sm"
+              >
+                <i className="fas fa-file-pdf mr-2"></i>
+                Download Resume
+              </a>
+            </li>
+          </ul>
+        </div>
       </nav>
 
       {/* ===== HERO ===== */}
-      <section className="hero" id="home">
-        <div className="hero-content">
-          <div className="hero-badge">
-            <span className="badge-dot"></span>
-            Open to opportunities
+      <section className="max-w-[1200px] w-[92%] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 items-center pt-24 sm:pt-28 md:pt-32 pb-12 sm:pb-16 md:pb-20 min-h-[80vh]" id="home">
+        <div className="hero-content order-2 lg:order-1">
+          {/* Availability Badge */}
+          <div className="inline-flex items-center gap-2 bg-emerald-100 text-emerald-700 border border-emerald-300 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium mb-4 sm:mb-6 w-fit">
+            <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            Open to Internship Opportunities
           </div>
-          <h1>
-            Hi, I'm <span className="gradient-text">Swejal Tembhare</span>
+          {/* Heading */}
+          <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-extrabold leading-tight text-slate-900">
+            Hi, I'm
+            <br />
+            <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent">
+              Arti Thakur
+            </span>
           </h1>
-          <div className="hero-title">Full-Stack Developer · Full Stack Web Developer · SDE Intern Aspirant</div>
-          <p>
-            I'm a Full-Stack Developer and Industrial IoT engineering student who enjoys turning ideas into scalable digital products. I work with the Full stack and have experience building web applications, academic management systems, and IoT/AI projects.
+          {/* Subtitle */}
+          <p className="mt-3 sm:mt-4 text-sm sm:text-base md:text-lg lg:text-xl text-slate-600 font-medium">
+            Full-Stack Developer  /  Software Engineer Intern
           </p>
-          <div className="hero-buttons">
-            <a href="#projects" className="btn btn-primary">
-              <i className="fas fa-code" style={{ marginRight: '8px' }}></i>View Projects
+
+          {/* Description */}
+          <p className="mt-4 sm:mt-5 max-w-xl text-slate-600 leading-6 sm:leading-7 md:leading-8 text-sm sm:text-base md:text-lg">
+            Passionate <strong>Full-Stack Developer</strong> and
+            <strong> B.Tech Information Technology</strong> student with a strong
+            interest in software development and problem-solving. I enjoy
+            transforming ideas into responsive, scalable, and user-friendly web
+            applications while continuously learning and exploring modern
+            technologies.
+          </p>
+
+          <div className="mt-6 sm:mt-8 flex flex-wrap items-center gap-3 sm:gap-4">
+            {/* View Projects */}
+            <a
+              href="#projects"
+              className="inline-flex items-center px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700 transition shadow-lg text-xs sm:text-sm md:text-base"
+            >
+              <i className="fas fa-code mr-1.5 sm:mr-2"></i>
+              View Projects
             </a>
-            <a href="/src/assets/resume.pdf" className="btn btn-outline" download>
-              <i className="fas fa-file-pdf" style={{ marginRight: '8px' }}></i>Download Resume
+
+            {/* Resume */}
+            <a
+              href={resume}
+              download="Arti_Thakur_Resume.pdf"
+              className="inline-flex items-center px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl border border-gray-300 bg-white text-slate-800 font-semibold hover:bg-gray-100 transition text-xs sm:text-sm md:text-base"
+            >
+              <i className="fas fa-download mr-1.5 sm:mr-2"></i>
+              Download Resume
             </a>
-          </div>
-          <div className="hero-social">
-            <a href="https://github.com/Swejaltembhare" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
-              <i className="fab fa-github"></i>
+
+            {/* GitHub */}
+            <a
+              href="https://github.com/Aaru3453"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl border border-gray-300 bg-white flex items-center justify-center hover:bg-[#0A66C2] hover:text-white transition"
+            >
+              <i className="fab fa-github text-lg sm:text-xl text-gray-800"></i>
             </a>
-            <a href="https://www.linkedin.com/in/swejal-tembhare-6ab612417" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
-              <i className="fab fa-linkedin-in"></i>
+
+            {/* LinkedIn */}
+            <a
+              href="https://www.linkedin.com/in/arti-thakur-4a41aa342/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl border border-gray-300 bg-white flex items-center justify-center hover:bg-[#0A66C2] hover:text-white transition"
+            >
+              <i className="fab fa-linkedin-in text-lg sm:text-xl"></i>
             </a>
           </div>
         </div>
-        <div className="hero-image">
-          <div className="hero-image-placeholder">
-            <img 
-              src="/src/assets/Profile.png" 
-              alt="Swejal Tembhare" 
-              className="profile-photo"
-            />
+
+        <div className="flex justify-center items-center order-1 lg:order-2">
+          <div className="relative">
+            {/* Background Glow */}
+            <div className="absolute -inset-6 sm:-inset-10 bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-400 rounded-full blur-2xl sm:blur-3xl opacity-25 animate-pulse"></div>
+            {/* Floating Circle */}
+            <div className="absolute -top-4 sm:-top-6 -left-4 sm:-left-6 w-12 h-12 sm:w-16 sm:h-16 md:w-20 md:h-20 bg-blue-200 rounded-full opacity-60 animate-bounce"></div>
+            <div
+              className="absolute -bottom-3 sm:-bottom-5 -right-3 sm:-right-5 w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 bg-purple-200 rounded-full opacity-60"
+              style={{
+                animation: "float 4s ease-in-out infinite",
+              }}
+            ></div>
+            {/* Rotating Gradient Ring */}
+            <div
+              className="absolute inset-0 rounded-full p-0.5 sm:p-1"
+              style={{
+                background:
+                  "linear-gradient(135deg,#2563eb,#7c3aed,#06b6d4,#2563eb)",
+                animation: "spin 10s linear infinite",
+              }}
+            >
+            </div>
+            {/* Profile Image */}
+            <div className="relative w-48 h-48 sm:w-56 sm:h-56 md:w-64 md:h-64 lg:w-[360px] lg:h-[360px] xl:w-[420px] xl:h-[420px] rounded-full bg-white p-1.5 sm:p-2 shadow-[0_20px_60px_rgba(37,99,235,0.25)]">
+              <div className="w-full h-full rounded-full overflow-hidden border-2 sm:border-4 border-white">
+                <img
+                  src={profile}
+                  alt="Arti Thakur"
+                  className="w-full h-full object-cover transition duration-700 hover:scale-110"
+                />
+              </div>
+            </div>
+            {/* Tech Badge - React */}
+            <div
+              className="absolute top-2 sm:top-4 -right-4 sm:-right-6 md:-right-8 bg-white shadow-xl rounded-xl px-2 sm:px-3 md:px-4 py-1 sm:py-1.5 md:py-2 flex items-center gap-1.5 sm:gap-2 animate-bounce"
+            >
+              <i className="fab fa-react text-sky-500 text-xs sm:text-sm md:text-base lg:text-lg"></i>
+              <span className="font-medium text-gray-700 text-[10px] sm:text-xs md:text-sm">React</span>
+            </div>
+            <div
+              className="absolute top-16 sm:top-20 md:top-28 -left-10 sm:-left-12 md:-left-16 bg-white shadow-xl rounded-xl px-2 sm:px-3 md:px-4 py-1 sm:py-1.5 md:py-2 flex items-center gap-1.5 sm:gap-2 animate-float"
+            >
+              <i className="fab fa-node-js text-green-600 text-xs sm:text-sm md:text-base lg:text-lg"></i>
+              <span className="font-medium text-gray-700 text-[10px] sm:text-xs md:text-sm">Node.js</span>
+            </div>
+            <div
+              className="absolute bottom-6 sm:bottom-8 md:bottom-12 -right-6 sm:-right-8 md:-right-12 bg-white shadow-xl rounded-xl px-2 sm:px-3 md:px-4 py-1 sm:py-1.5 md:py-2 flex items-center gap-1.5 sm:gap-2 animate-float"
+            >
+              <i className="fas fa-database text-green-500 text-xs sm:text-sm md:text-base lg:text-lg"></i>
+              <span className="font-medium text-gray-700 text-[10px] sm:text-xs md:text-sm">MongoDB</span>
+            </div>
+            <div
+              className="absolute bottom-4 sm:bottom-6 md:bottom-10 -left-8 sm:-left-10 md:-left-12 bg-white shadow-xl rounded-xl px-2 sm:px-3 md:px-4 py-1 sm:py-1.5 md:py-2 flex items-center gap-1.5 sm:gap-2 animate-float"
+              style={{
+                animation: "float 3s ease-in-out infinite",
+              }}
+            >
+              <i className="fas fa-layer-group text-blue-600 text-xs sm:text-sm md:text-base lg:text-lg"></i>
+              <span className="font-medium text-gray-700 text-[10px] sm:text-xs md:text-sm">Full Stack</span>
+            </div>
           </div>
         </div>
       </section>
 
       {/* ===== ABOUT ===== */}
-      <section id="about" className="about-section">
-        <div className="about-container">
-          <div className="about-text">
-            <h2 className="section-title gradient-text">About Me</h2>
-            <p className="about-description">
-              I'm a <strong>Final-year B.Tech Industrial IoT student at Priyadarshini College of Engineering, Nagpur, </strong> 
-              with a CGPA of <strong>8.49/10</strong> (expected graduation 2027). and a passionate Full-Stack Developer specializing in the MERN stack. I enjoy building scalable web applications and exploring IoT and AI technologies to create impactful real-world solutions.
+      <section
+        id="about"
+        className="py-12 sm:py-16 md:py-20 lg:py-24 bg-white scroll-mt-16 sm:scroll-mt-20">
+        <div className="max-w-[1200px] w-[92%] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 lg:gap-16 items-start">
+          <div>
+            <span className="inline-flex items-center px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-blue-100 text-blue-600 text-xs sm:text-sm font-semibold mb-3 sm:mb-4">
+              <i className="fas fa-user mr-1.5 sm:mr-2"></i>
+              About Me
+            </span>
+
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900 mb-3 sm:mb-4">
+              Who I Am
+            </h2>
+
+            <p className="text-slate-600 leading-6 sm:leading-7 text-sm sm:text-base md:text-lg mb-3 sm:mb-4">
+              I'm a <strong>B.Tech Information Technology</strong> student at
+              <strong> Priyadarshini College of Engineering, Nagpur</strong> with a
+              passion for software development and Full-Stack Web Development.
             </p>
-            <div className="about-stats">
-              <div className="stat-item">
-                <span className="stat-number">9.38</span>
-                <span className="stat-label">SGPA (6th Sem)</span>
+
+            <p className="text-slate-600 leading-6 sm:leading-7 md:leading-8 text-sm sm:text-base md:text-lg">
+              I enjoy building responsive, scalable, and user-friendly web
+              applications while continuously improving my technical skills through
+              real-world projects. I'm currently seeking opportunities to grow as a
+              <strong> Software Engineer</strong>.
+            </p>
+
+            {/* Stats */}
+            <div className="grid grid-cols-3 gap-3 sm:gap-4 md:gap-5 mt-6 sm:mt-8 md:mt-10">
+              <div className="bg-white border border-gray-200 rounded-xl p-3 sm:p-4 md:p-5 text-center shadow-sm hover:shadow-md transition">
+                <h3 className="text-lg sm:text-xl md:text-2xl font-bold text-blue-600">9.02</h3>
+                <p className="text-[10px] sm:text-xs md:text-sm text-gray-500 mt-0.5 sm:mt-1">CGPA</p>
               </div>
-              <div className="stat-item">
-                <span className="stat-number">100+</span>
-                <span className="stat-label">DSA Problems</span>
+
+              <div className="bg-white border border-gray-200 rounded-xl p-3 sm:p-4 md:p-5 text-center shadow-sm hover:shadow-md transition">
+                <h3 className="text-lg sm:text-xl md:text-2xl font-bold text-blue-600">100+</h3>
+                <p className="text-[10px] sm:text-xs md:text-sm text-gray-500 mt-0.5 sm:mt-1">DSA Problems</p>
               </div>
-              <div className="stat-item">
-                <span className="stat-number">1</span>
-                <span className="stat-label">Live Deployment</span>
+
+              <div className="bg-white border border-gray-200 rounded-xl p-3 sm:p-4 md:p-5 text-center shadow-sm hover:shadow-md transition">
+                <h3 className="text-lg sm:text-xl md:text-2xl font-bold text-blue-600">1+</h3>
+                <p className="text-[10px] sm:text-xs md:text-sm text-gray-500 mt-0.5 sm:mt-1">Live Project</p>
               </div>
             </div>
           </div>
-          <div className="about-image">
-            <div className="about-image-placeholder">
-              <i className="fas fa-code"></i>
+
+          {/* Right Side */}
+          <div className="flex justify-center mt-6 sm:mt-0">
+            <div className="relative">
+              {/* Glow */}
+              <div className="absolute -inset-3 sm:-inset-4 bg-gradient-to-r from-blue-300 to-purple-300 opacity-20 blur-2xl sm:blur-3xl rounded-2xl sm:rounded-3xl"></div>
+
+              <div className="relative bg-white rounded-2xl sm:rounded-3xl border border-gray-200 shadow-xl p-4 sm:p-6 md:p-8 w-full max-w-[380px] sm:max-w-[420px]">
+                <div className="flex items-center gap-3 sm:gap-4 mb-4 sm:mb-6 md:mb-8">
+                  <div className="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-2xl bg-blue-100 flex items-center justify-center">
+                    <i className="fas fa-laptop-code text-base sm:text-xl md:text-2xl text-blue-600"></i>
+                  </div>
+
+                  <div>
+                    <h3 className="text-base sm:text-lg md:text-xl font-bold text-slate-900">
+                      Arti Thakur
+                    </h3>
+                    <p className="text-xs sm:text-sm md:text-base text-gray-500">
+                      Full-Stack Developer
+                    </p>
+                  </div>
+                </div>
+
+                <div className="space-y-2 sm:space-y-3 md:space-y-4">
+                  <div className="flex items-center gap-2 sm:gap-3">
+                    <i className="fas fa-graduation-cap text-purple-600 w-4 sm:w-5 text-sm sm:text-base"></i>
+                    <span className="text-xs sm:text-sm md:text-base">B.Tech Information Technology</span>
+                  </div>
+
+                  <div className="flex items-center gap-2 sm:gap-3">
+                    <i className="fas fa-map-marker-alt text-red-500 w-4 sm:w-5 text-sm sm:text-base"></i>
+                    <span className="text-xs sm:text-sm md:text-base">Nagpur, Maharashtra</span>
+                  </div>
+
+                  <div className="flex items-center gap-2 sm:gap-3">
+                    <i className="fas fa-code text-blue-600 w-4 sm:w-5 text-sm sm:text-base"></i>
+                    <span className="text-xs sm:text-sm md:text-base">Full-Stack Web Development</span>
+                  </div>
+
+                  <div className="flex items-center gap-2 sm:gap-3">
+                    <i className="fas fa-lightbulb text-yellow-500 w-4 sm:w-5 text-sm sm:text-base"></i>
+                    <span className="text-xs sm:text-sm md:text-base">Problem Solving & Clean Code</span>
+                  </div>
+
+                  <div className="flex items-center gap-2 sm:gap-3">
+                    <i className="fas fa-briefcase text-green-600 w-4 sm:w-5 text-sm sm:text-base"></i>
+                    <span className="text-xs sm:text-sm md:text-base">Open to Internship Opportunities</span>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       {/* ===== SKILLS ===== */}
-      <section id="skills" className="skills-section">
-        <h2 className="section-title gradient-text text-center">Technical Skills</h2>
-        <p className="section-sub text-center">Technologies and tools I work with</p>
-        <div className="skills-grid">
-          <div className="skill-card">
-            <div className="skill-icon"><i className="fas fa-code"></i></div>
-            <h4>Languages</h4>
-            <p>Java, JavaScript, HTML5, CSS3</p>
+      <section
+        id="skills"
+        className="min-h-[85vh] lg:min-h-screen bg-slate-50 scroll-mt-16 py-6 sm:py-8 md:py-10"
+      >
+        <div className="max-w-[1200px] w-[92%] mx-auto">
+          {/* Heading */}
+          <div className="text-center mb-6 sm:mb-8 md:mb-10">
+            <span className="inline-flex items-center px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-blue-100 text-blue-600 text-xs sm:text-sm font-semibold mb-2 sm:mb-3">
+              <i className="fas fa-code mr-1.5 sm:mr-2"></i>
+              Technical Skills
+            </span>
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900 mb-1 sm:mb-2">
+              Skills & Technologies
+            </h2>
+            <p className="text-gray-500 text-sm sm:text-base md:text-lg">
+              Technologies I use to build modern web applications
+            </p>
           </div>
-          <div className="skill-card">
-            <div className="skill-icon"><i className="fas fa-laptop-code"></i></div>
-            <h4>Frontend</h4>
-            <p>React.js, Bootstrap 5, Responsive Design, EJS, Tailwind CSS</p>
-          </div>
-          <div className="skill-card">
-            <div className="skill-icon"><i className="fas fa-server"></i></div>
-            <h4>Backend</h4>
-            <p>Node.js, Express.js, REST APIs, JWT</p>
-          </div>
-          <div className="skill-card">
-            <div className="skill-icon"><i className="fas fa-database"></i></div>
-            <h4>Database</h4>
-            <p>MongoDB, MySQL</p>
-          </div>
-          <div className="skill-card">
-            <div className="skill-icon"><i className="fas fa-tools"></i></div>
-            <h4>Tools & DevOps</h4>
-            <p>Git, GitHub, Cloudinary, Vercel, Render</p>
-          </div>
-          <div className="skill-card">
-            <div className="skill-icon"><i className="fas fa-microchip"></i></div>
-            <h4>IoT/Hardware & AI</h4>
-            <p>ESP32, Arduino, PIC18, YOLOv8, AI/ML</p>
+
+          {/* Skills Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 md:gap-6 mt-6 sm:mt-8">
+            <div className="skill-card bg-white p-4 sm:p-5 md:p-6 rounded-2xl shadow-md border border-gray-100 hover:shadow-lg transition">
+              <div className="flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4">
+                <div className="skill-icon bg-blue-100 text-blue-600 w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center">
+                  <i className="fas fa-code text-base sm:text-xl"></i>
+                </div>
+                <div>
+                  <h3 className="text-base sm:text-lg md:text-xl font-bold text-slate-900">
+                    Programming
+                  </h3>
+                  <p className="text-gray-500 text-[10px] sm:text-xs md:text-sm">
+                    Core programming & problem solving
+                  </p>
+                </div>
+              </div>
+              <div className="chips flex flex-wrap gap-1.5 sm:gap-2">
+                <span className="bg-gray-100 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs md:text-sm">Java</span>
+                <span className="bg-gray-100 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs md:text-sm">JavaScript</span>
+                <span className="bg-gray-100 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs md:text-sm">DSA</span>
+                <span className="bg-gray-100 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs md:text-sm">OOP</span>
+              </div>
+            </div>
+
+            <div className="skill-card bg-white p-4 sm:p-5 md:p-6 rounded-2xl shadow-md border border-gray-100 hover:shadow-lg transition">
+              <div className="flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4">
+                <div className="skill-icon bg-cyan-100 text-cyan-600 w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center">
+                  <i className="fab fa-react text-base sm:text-xl"></i>
+                </div>
+                <div>
+                  <h3 className="text-base sm:text-lg md:text-xl font-bold text-slate-900">
+                    Frontend
+                  </h3>
+                  <p className="text-gray-500 text-[10px] sm:text-xs md:text-sm">
+                    Responsive & interactive UI
+                  </p>
+                </div>
+              </div>
+              <div className="chips flex flex-wrap gap-1.5 sm:gap-2">
+                <span className="bg-gray-100 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs md:text-sm">React</span>
+                <span className="bg-gray-100 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs md:text-sm">HTML5</span>
+                <span className="bg-gray-100 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs md:text-sm">CSS3</span>
+                <span className="bg-gray-100 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs md:text-sm">Tailwind</span>
+                <span className="bg-gray-100 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs md:text-sm">Vite</span>
+              </div>
+            </div>
+
+            <div className="skill-card bg-white p-4 sm:p-5 md:p-6 rounded-2xl shadow-md border border-gray-100 hover:shadow-lg transition">
+              <div className="flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4">
+                <div className="skill-icon bg-green-100 text-green-600 w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center">
+                  <i className="fas fa-server text-base sm:text-xl"></i>
+                </div>
+                <div>
+                  <h3 className="text-base sm:text-lg md:text-xl font-bold text-slate-900">
+                    Backend
+                  </h3>
+                  <p className="text-gray-500 text-[10px] sm:text-xs md:text-sm">
+                    APIs & server development
+                  </p>
+                </div>
+              </div>
+              <div className="chips flex flex-wrap gap-1.5 sm:gap-2">
+                <span className="bg-gray-100 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs md:text-sm">Node.js</span>
+                <span className="bg-gray-100 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs md:text-sm">Express</span>
+                <span className="bg-gray-100 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs md:text-sm">REST API</span>
+                <span className="bg-gray-100 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs md:text-sm">JWT</span>
+              </div>
+            </div>
+
+            <div className="skill-card bg-white p-4 sm:p-5 md:p-6 rounded-2xl shadow-md border border-gray-100 hover:shadow-lg transition">
+              <div className="flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4">
+                <div className="skill-icon bg-emerald-100 text-emerald-600 w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center">
+                  <i className="fas fa-database text-base sm:text-xl"></i>
+                </div>
+                <div>
+                  <h3 className="text-base sm:text-lg md:text-xl font-bold text-slate-900">
+                    Database
+                  </h3>
+                  <p className="text-gray-500 text-[10px] sm:text-xs md:text-sm">
+                    Data storage & management
+                  </p>
+                </div>
+              </div>
+              <div className="chips flex flex-wrap gap-1.5 sm:gap-2">
+                <span className="bg-gray-100 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs md:text-sm">MongoDB</span>
+                <span className="bg-gray-100 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs md:text-sm">SQL</span>
+              </div>
+            </div>
+
+            <div className="skill-card bg-white p-4 sm:p-5 md:p-6 rounded-2xl shadow-md border border-gray-100 hover:shadow-lg transition">
+              <div className="flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4">
+                <div className="skill-icon bg-purple-100 text-purple-600 w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center">
+                  <i className="fas fa-tools text-base sm:text-xl"></i>
+                </div>
+                <div>
+                  <h3 className="text-base sm:text-lg md:text-xl font-bold text-slate-900">
+                    Developer Tools
+                  </h3>
+                  <p className="text-gray-500 text-[10px] sm:text-xs md:text-sm">
+                    Development workflow
+                  </p>
+                </div>
+              </div>
+              <div className="chips flex flex-wrap gap-1.5 sm:gap-2">
+                <span className="bg-gray-100 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs md:text-sm">Git</span>
+                <span className="bg-gray-100 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs md:text-sm">GitHub</span>
+                <span className="bg-gray-100 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs md:text-sm">Postman</span>
+                <span className="bg-gray-100 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs md:text-sm">VS Code</span>
+              </div>
+            </div>
+
+            <div className="skill-card bg-white p-4 sm:p-5 md:p-6 rounded-2xl shadow-md border border-gray-100 hover:shadow-lg transition">
+              <div className="flex items-center gap-3 sm:gap-4 mb-3 sm:mb-4">
+                <div className="skill-icon bg-orange-100 text-orange-600 w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center">
+                  <i className="fas fa-cloud text-base sm:text-xl"></i>
+                </div>
+                <div>
+                  <h3 className="text-base sm:text-lg md:text-xl font-bold text-slate-900">
+                    Deployment
+                  </h3>
+                  <p className="text-gray-500 text-[10px] sm:text-xs md:text-sm">
+                    Cloud hosting platforms
+                  </p>
+                </div>
+              </div>
+              <div className="chips flex flex-wrap gap-1.5 sm:gap-2">
+                <span className="bg-gray-100 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs md:text-sm">Cloudinary</span>
+                <span className="bg-gray-100 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs md:text-sm">Railway</span>
+                <span className="bg-gray-100 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs md:text-sm">Render</span>
+                <span className="bg-gray-100 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs md:text-sm">Vercel</span>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
       {/* ===== CERTIFICATES ===== */}
-      <section id="certificates" className="certificates-section">
-        <h2 className="section-title gradient-text text-center">Certifications</h2>
-        <p className="section-sub text-center">Courses and certifications that back up the skills above</p>
-        <div className="cert-grid">
-          
-          <div className="cert-card">
-            <div className="cert-icon"><i className="fas fa-laptop-code"></i></div>
-            <div className="cert-info">
-              <h4>Full Stack Web Development</h4>
-              <p className="issuer">Self-paced · MERN</p>
-              <a 
-                href="https://drive.google.com/file/d/1_9DqMosXKEl7NicH2_XysFeTvgGufv6D/view?usp=drivesdk" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className="cert-btn"
-              >
-                <i className="fas fa-external-link-alt"></i> View Certificate
-              </a>
-            </div>
+      <section
+        id="certificates"
+        className="min-h-[85vh] lg:min-h-screen bg-slate-50 scroll-mt-16 py-6 sm:py-8 md:py-10"
+      >
+        <div className="max-w-[1200px] w-[92%] mx-auto">
+          <div className="text-center mb-8 sm:mb-10 md:mb-14">
+            <span className="inline-flex items-center px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-blue-100 text-blue-600 text-xs sm:text-sm font-semibold mb-3 sm:mb-4">
+              <i className="fas fa-award mr-1.5 sm:mr-2"></i>
+              Certifications
+            </span>
+            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-slate-900 mb-2 sm:mb-3">
+              Professional Certifications
+            </h2>
+            <p className="text-gray-500 text-sm sm:text-base md:text-lg">
+              Certifications that validate my technical knowledge and development skills.
+            </p>
           </div>
 
-          <div className="cert-card">
-            <div className="cert-icon"><i className="fas fa-code"></i></div>
-            <div className="cert-info">
-              <h4>DSA with Java</h4>
-              <p className="issuer">Data Structures & Algorithms</p>
-              <a 
-                href="https://drive.google.com/file/d/16C6gpaC5g_HQ2Denqia1uAuR1tW8FNwe/view?usp=drivesdk" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className="cert-btn"
-              >
-                <i className="fas fa-external-link-alt"></i> View Certificate
-              </a>
+          <div className="grid md:grid-cols-2 gap-6 sm:gap-8">
+            <div className="group relative bg-white rounded-2xl sm:rounded-3xl border border-gray-200 shadow-md hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 overflow-hidden">
+              <div className="h-1.5 sm:h-2 bg-gradient-to-r from-blue-600 to-purple-600"></div>
+              <div className="p-5 sm:p-6 md:p-8">
+                <div className="flex items-center gap-3 sm:gap-4 md:gap-5">
+                  <div className="w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 rounded-2xl bg-blue-100 flex items-center justify-center">
+                    <i className="fas fa-laptop-code text-xl sm:text-2xl md:text-3xl text-blue-600"></i>
+                  </div>
+
+                  <div>
+                    <h3 className="text-base sm:text-lg md:text-xl lg:text-2xl font-bold text-slate-900">
+                      Full Stack Web Development
+                    </h3>
+                    <p className="text-gray-500 text-xs sm:text-sm md:text-base mt-0.5 sm:mt-1">
+                      Apna College • Jan 2025
+                    </p>
+                  </div>
+                </div>
+
+                <p className="mt-3 sm:mt-4 md:mt-6 text-gray-600 leading-6 sm:leading-7 text-sm sm:text-base">
+                  Comprehensive training in MERN Stack development including
+                  React.js, Node.js, Express.js, MongoDB, REST APIs and responsive web applications.
+                </p>
+
+                <div className="flex flex-wrap gap-1.5 sm:gap-2 mt-3 sm:mt-4 md:mt-6">
+                  <span className="cert-chip bg-blue-50 text-blue-700 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs md:text-sm">React</span>
+                  <span className="cert-chip bg-blue-50 text-blue-700 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs md:text-sm">Node.js</span>
+                  <span className="cert-chip bg-blue-50 text-blue-700 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs md:text-sm">Express</span>
+                  <span className="cert-chip bg-blue-50 text-blue-700 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs md:text-sm">MongoDB</span>
+                </div>
+
+                <a
+                  href="https://drive.google.com/file/d/1rv0CJ8koPxW23r1C3JV6yDopESMTD2ji/view?usp=sharing"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center mt-4 sm:mt-6 md:mt-8 px-4 sm:px-5 py-2 sm:py-3 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700 transition text-sm sm:text-base"
+                >
+                  <i className="fas fa-external-link-alt mr-1.5 sm:mr-2"></i>
+                  View Certificate
+                </a>
+              </div>
+            </div>
+
+            {/* DSA */}
+            <div className="group relative bg-white rounded-2xl sm:rounded-3xl border border-gray-200 shadow-md hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 overflow-hidden">
+              <div className="h-1.5 sm:h-2 bg-gradient-to-r from-blue-600 to-purple-600"></div>
+              <div className="p-5 sm:p-6 md:p-8">
+                <div className="flex items-center gap-3 sm:gap-4 md:gap-5">
+                  <div className="w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 rounded-2xl bg-purple-100 flex items-center justify-center">
+                    <i className="fas fa-code text-xl sm:text-2xl md:text-3xl text-purple-600"></i>
+                  </div>
+
+                  <div>
+                    <h3 className="text-base sm:text-lg md:text-xl lg:text-2xl font-bold text-slate-900">
+                      DSA with Java
+                    </h3>
+                    <p className="text-gray-500 text-xs sm:text-sm md:text-base mt-0.5 sm:mt-1">
+                      Apna College • Mar 2025
+                    </p>
+                  </div>
+                </div>
+
+                <p className="mt-3 sm:mt-4 md:mt-6 text-gray-600 leading-6 sm:leading-7 text-sm sm:text-base">
+                  Learned Data Structures & Algorithms using Java with emphasis on
+                  problem solving, algorithm design and object-oriented programming.
+                </p>
+
+                <div className="flex flex-wrap gap-1.5 sm:gap-2 mt-3 sm:mt-4 md:mt-6">
+                  <span className="cert-chip bg-purple-50 text-purple-700 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs md:text-sm">Java</span>
+                  <span className="cert-chip bg-purple-50 text-purple-700 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs md:text-sm">DSA</span>
+                  <span className="cert-chip bg-purple-50 text-purple-700 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs md:text-sm">Algorithms</span>
+                  <span className="cert-chip bg-purple-50 text-purple-700 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs md:text-sm">OOP</span>
+                </div>
+
+                <a
+                  href="https://drive.google.com/file/d/1rtVadNslr9OnpLp_5Ame04t-Typ4oa0X/view?usp=sharing"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center mt-4 sm:mt-6 md:mt-8 px-4 sm:px-5 py-2 sm:py-3 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700 transition text-sm sm:text-base"
+                >
+                  <i className="fas fa-external-link-alt mr-1.5 sm:mr-2"></i>
+                  View Certificate
+                </a>
+              </div>
             </div>
           </div>
-
-          <div className="cert-card">
-            <div className="cert-icon"><i className="fas fa-paint-brush"></i></div>
-            <div className="cert-info">
-              <h4>Design Fundamentals with AI</h4>
-              <p className="issuer">Adobe · AI-powered design</p>
-              <a 
-                href="https://drive.google.com/file/d/1aCKMqZvw85q6wTUMdWr6JdDxazfeJb28/view?usp=drivesdk" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className="cert-btn"
-              >
-                <i className="fas fa-external-link-alt"></i> View Certificate
-              </a>
-            </div>
-          </div>
-
-          <div className="cert-card">
-            <div className="cert-icon"><i className="fas fa-brain"></i></div>
-            <div className="cert-info">
-              <h4>Generative AI Mastermind</h4>
-              <p className="issuer">AI & GenAI workshop</p>
-              <a 
-                href="https://drive.google.com/file/d/1wKvYOlCVaJgI5GVp2tGOZFuNIoYxaqfT/view?usp=drivesdk" 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className="cert-btn"
-              >
-                <i className="fas fa-external-link-alt"></i> View Certificate
-              </a>
-            </div>
-          </div>
-
         </div>
       </section>
 
       {/* ===== PROJECTS ===== */}
-      <section id="projects" className="projects-section">
-        <h2 className="section-title gradient-text text-center">Featured Project</h2>
-        <p className="section-sub text-center">A full-stack platform built for real use cases</p>
-        <div className="project-showcase">
-          <div className="project-details">
-            <div className="project-badge">⭐ Featured</div>
-            <h3>EduScheduler</h3>
-            <div className="tech-stack">
-              <span className="tech-tag">MongoDB</span>
-              <span className="tech-tag">Express.js</span>
-              <span className="tech-tag">React</span>
-              <span className="tech-tag">Node.js</span>
-            </div>
-            <p>
-              Full-stack educational platform for scheduling, resource sharing, 
-              and class coordination. Built for real-world use with role-based 
-              access, calendar integrations, and responsive UI.
+      <section
+        id="projects"
+        className="min-h-[85vh] lg:min-h-screen bg-slate-50 scroll-mt-16 py-6 sm:py-8 md:py-10"
+      >
+        <div className="max-w-[1200px] w-[92%] mx-auto">
+          {/* Heading */}
+          <div className="text-center mb-6 sm:mb-8 md:mb-10">
+            <span className="inline-flex items-center px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-blue-100 text-blue-600 text-xs sm:text-sm font-semibold mb-2 sm:mb-3">
+              <i className="fas fa-folder-open mr-1.5 sm:mr-2"></i>
+              Featured Project
+            </span>
+            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-slate-900 mb-1 sm:mb-2">
+              EduScheduler
+            </h2>
+            <p className="text-gray-500 text-sm sm:text-base md:text-lg">
+              Smart College Timetable Management System
             </p>
-            <div className="project-links">
-              <a href="https://classroom-roan-eta.vercel.app/" target="_blank" className="btn btn-primary">
-                <i className="fas fa-external-link-alt" style={{ marginRight: '6px' }}></i>Live Demo
-              </a>
-              <a href="https://github.com/Swejaltembhare/EduScheduler" target="_blank" className="btn btn-outline">
-                <i className="fab fa-github" style={{ marginRight: '6px' }}></i>GitHub
-              </a>
-            </div>
           </div>
-          <div className="project-preview">
-            <div className="preview-content">
-              <i className="fas fa-graduation-cap"></i>
-              <span>EduScheduler</span>
-              <small>Project Preview</small>
+
+          {/* Content */}
+          <div className="grid lg:grid-cols-2 gap-6 sm:gap-8 items-center">
+            {/* Left */}
+            <div>
+              {/* Tech Stack */}
+              <div className="flex flex-wrap gap-1.5 sm:gap-2 mb-3 sm:mb-4">
+                <span className="project-chip bg-blue-100 text-blue-700 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs md:text-sm">React.js</span>
+                <span className="project-chip bg-blue-100 text-blue-700 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs md:text-sm">Node.js</span>
+                <span className="project-chip bg-blue-100 text-blue-700 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs md:text-sm">Express.js</span>
+                <span className="project-chip bg-blue-100 text-blue-700 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs md:text-sm">MongoDB</span>
+                <span className="project-chip bg-blue-100 text-blue-700 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs md:text-sm">Tailwind CSS</span>
+                <span className="project-chip bg-blue-100 text-blue-700 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-xs md:text-sm">REST API</span>
+              </div>
+
+              {/* Description */}
+              <p className="text-gray-600 leading-6 sm:leading-7 text-sm sm:text-base mb-4 sm:mb-6">
+                EduScheduler is a MERN Stack web application developed to automate
+                college timetable management. It helps administrators manage
+                classrooms, faculty, subjects and student batches while generating
+                conflict-free timetables through a responsive dashboard.
+              </p>
+
+              {/* Features */}
+              <div className="space-y-2 sm:space-y-3 mb-4 sm:mb-6">
+                <div className="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm md:text-base">
+                  <i className="fas fa-check-circle text-green-500 text-sm sm:text-base"></i>
+                  <span>Role-based Authentication (Admin, Faculty & User)</span>
+                </div>
+
+                <div className="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm md:text-base">
+                  <i className="fas fa-check-circle text-green-500 text-sm sm:text-base"></i>
+                  <span>Faculty, Classroom & Subject Management</span>
+                </div>
+
+                <div className="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm md:text-base">
+                  <i className="fas fa-check-circle text-green-500 text-sm sm:text-base"></i>
+                  <span>Conflict-free Timetable Generation</span>
+                </div>
+
+                <div className="flex items-center gap-2 sm:gap-3 text-xs sm:text-sm md:text-base">
+                  <i className="fas fa-check-circle text-green-500 text-sm sm:text-base"></i>
+                  <span>Responsive Dashboard & Analytics</span>
+                </div>
+              </div>
+
+              {/* Buttons */}
+              <div className="flex flex-wrap gap-2 sm:gap-3">
+                <a
+                  href="https://classroom-roan-eta.vercel.app/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center px-4 sm:px-5 py-2 sm:py-3 rounded-xl bg-blue-600 text-white font-semibold shadow-md hover:bg-blue-700 hover:-translate-y-0.5 transition-all text-xs sm:text-sm md:text-base"
+                >
+                  <i className="fas fa-external-link-alt mr-1.5 sm:mr-2"></i>
+                  Live Demo
+                </a>
+
+                <a
+                  href="https://github.com/Aaru3453/EduScheduler"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center px-4 sm:px-5 py-2 sm:py-3 rounded-xl border border-gray-300 bg-white text-slate-900 font-semibold shadow-sm hover:bg-gray-100 hover:-translate-y-0.5 transition-all text-xs sm:text-sm md:text-base"
+                >
+                  <i className="fab fa-github mr-1.5 sm:mr-2"></i>
+                  GitHub
+                </a>
+              </div>
+            </div>
+
+            {/* Right */}
+            <div className="mt-6 lg:mt-0">
+              <div
+                onClick={() => setShowImage(true)}
+                className="rounded-2xl sm:rounded-3xl bg-white p-2 sm:p-3 shadow-2xl border border-gray-200 hover:shadow-blue-200/50 hover:scale-[1.02] transition duration-300 cursor-pointer"
+              >
+                <img
+                  src={dashboard}
+                  alt="EduScheduler Dashboard"
+                  className="w-full rounded-xl sm:rounded-2xl object-cover"
+                />
+                <p className="text-center text-xs sm:text-sm text-gray-500 mt-2 sm:mt-3">
+                  Click to view full image
+                </p>
+              </div>
             </div>
           </div>
         </div>
       </section>
+      {showImage && (
+        <div
+          className="fixed inset-0 z-[9999] bg-black/80 flex items-center justify-center p-3 sm:p-4 md:p-6"
+          onClick={() => setShowImage(false)}
+        >
+          <button
+            onClick={() => setShowImage(false)}
+            className="absolute top-3 sm:top-4 md:top-6 right-4 sm:right-6 md:right-8 text-white text-2xl sm:text-3xl md:text-4xl hover:text-red-400 transition"
+          >
+            &times;
+          </button>
+
+          <img
+            src={dashboard}
+            alt="EduScheduler Dashboard"
+            className="max-w-[95vw] max-h-[90vh] rounded-xl sm:rounded-2xl shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          />
+        </div>
+      )}
 
       {/* ===== EDUCATION ===== */}
-      <section id="education" className="education-section">
-        <h2 className="section-title gradient-text text-center">Education</h2>
-        <div className="education-timeline">
-          
-          <div className="edu-item">
-            <div className="edu-icon"><i className="fas fa-university"></i></div>
-            <div className="edu-content">
-              <h4>B.Tech Industrial IoT</h4>
-              <p className="edu-institution">Priyadarshini College of Engineering, Nagpur</p>
-              <p className="edu-meta">CGPA: 8.49/10 · 2023–2027</p>
-            </div>
+      <section
+        id="education"
+        className="min-h-[85vh] lg:min-h-screen bg-slate-50 scroll-mt-16 py-6 sm:py-8 md:py-10"
+      >
+        <div className="max-w-[1200px] w-[92%] mx-auto">
+          <div className="text-center mb-6 sm:mb-8 md:mb-10">
+            <span className="inline-flex items-center px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-blue-100 text-blue-600 text-xs sm:text-sm font-semibold mb-2 sm:mb-3">
+              <i className="fas fa-graduation-cap mr-1.5 sm:mr-2"></i>
+              Education
+            </span>
+            <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-slate-900">
+              Academic Journey
+            </h2>
+            <p className="text-gray-500 text-xs sm:text-sm md:text-base mt-1 sm:mt-2">
+              My educational background and academic performance
+            </p>
           </div>
 
-          <div className="edu-item">
-            <div className="edu-icon"><i className="fas fa-school"></i></div>
-            <div className="edu-content">
-              <h4>HSC (Class XII)</h4>
-              <p className="edu-institution">Maharashtra State Board - Ramkrishna Vidyalaya & Jr. College, Kurhadi</p>
-              <p className="edu-meta">
-                <span className="edu-badge">Percentage: 56.67%</span>
-                <span className="edu-badge">Exam: February 2023</span>
-              </p>
-            </div>
-          </div>
+          {/* Education Cards */}
+          <div className="space-y-4 sm:space-y-6">
+            {/* B.Tech */}
+            <div className="group bg-white rounded-2xl sm:rounded-3xl border border-gray-200 shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300 p-4 sm:p-5 md:p-7">
+              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 sm:gap-6">
+                <div className="flex items-start gap-3 sm:gap-4 md:gap-5">
+                  <div className="w-12 h-12 sm:w-14 sm:h-14 md:w-16 md:h-16 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center text-lg sm:text-xl md:text-2xl">
+                    <i className="fas fa-university"></i>
+                  </div>
 
-          <div className="edu-item">
-            <div className="edu-icon"><i className="fas fa-school"></i></div>
-            <div className="edu-content">
-              <h4>SSC (Class X)</h4>
-              <p className="edu-institution">Maharashtra State Board · Ramkrishna Vidyalaya, Kurhadi</p>
-              <p className="edu-meta">
-                <span className="edu-badge">Percentage: 92.80%</span>
-                <span className="edu-badge">Exam: 2021</span>
-              </p>
+                  <div>
+                    <h3 className="text-base sm:text-lg md:text-xl lg:text-2xl font-bold text-slate-900">
+                      B.Tech Information Technology
+                    </h3>
+                    <p className="text-blue-600 font-semibold text-xs sm:text-sm md:text-base mt-0.5 sm:mt-1">
+                      Priyadarshini College of Engineering, Nagpur
+                    </p>
+                    <p className="text-gray-500 text-xs sm:text-sm md:text-base mt-1 sm:mt-2">
+                      2023 – 2027
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex gap-2 sm:gap-3 flex-wrap">
+                  <span className="px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-blue-100 text-blue-700 font-semibold text-[10px] sm:text-xs md:text-sm">
+                    CGPA : 9.02 / 10
+                  </span>
+                  <span className="px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-green-100 text-green-700 font-semibold text-[10px] sm:text-xs md:text-sm">
+                    Pursuing
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* HSC + SSC */}
+            <div className="grid md:grid-cols-2 gap-4 sm:gap-6">
+              {/* HSC */}
+              <div className="group bg-white rounded-2xl sm:rounded-3xl border border-gray-200 shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300 p-4 sm:p-5 md:p-7">
+                <div className="flex items-start gap-3 sm:gap-4 md:gap-5">
+                  <div className="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-2xl bg-purple-100 text-purple-600 flex items-center justify-center text-base sm:text-lg md:text-xl">
+                    <i className="fas fa-school"></i>
+                  </div>
+
+                  <div>
+                    <h3 className="text-sm sm:text-base md:text-lg lg:text-xl font-bold text-slate-900">
+                      Higher Secondary (12th Class)
+                    </h3>
+                    <p className="text-blue-600 font-medium text-xs sm:text-sm md:text-base mt-0.5 sm:mt-1">
+                      Maharashtra State Board
+                    </p>
+                    <p className="text-gray-500 text-xs sm:text-sm md:text-base mt-1 sm:mt-2">
+                      Ramkrishna Vidyalaya and Jr. College, Kurhadi
+                    </p>
+
+                    <div className="flex gap-2 sm:gap-3 mt-3 sm:mt-4 flex-wrap">
+                      <span className="px-2 sm:px-3 md:px-4 py-1 sm:py-1.5 md:py-2 rounded-full bg-purple-100 text-purple-700 text-[10px] sm:text-xs md:text-sm font-semibold">
+                        62.00%
+                      </span>
+                      <span className="px-2 sm:px-3 md:px-4 py-1 sm:py-1.5 md:py-2 rounded-full bg-gray-100 text-gray-700 text-[10px] sm:text-xs md:text-sm">
+                        2023
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* SSC */}
+              <div className="group bg-white rounded-2xl sm:rounded-3xl border border-gray-200 shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300 p-4 sm:p-5 md:p-7">
+                <div className="flex items-start gap-3 sm:gap-4 md:gap-5">
+                  <div className="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-base sm:text-lg md:text-xl">
+                    <i className="fas fa-book-open"></i>
+                  </div>
+
+                  <div>
+                    <h3 className="text-sm sm:text-base md:text-lg lg:text-xl font-bold text-slate-900">
+                      Secondary School (10th Class)
+                    </h3>
+                    <p className="text-blue-600 font-medium text-xs sm:text-sm md:text-base mt-0.5 sm:mt-1">
+                      Maharashtra State Board
+                    </p>
+                    <p className="text-gray-500 text-xs sm:text-sm md:text-base mt-1 sm:mt-2">
+                      G.E.S. High School, Kawalewada
+                    </p>
+
+                    <div className="flex gap-2 sm:gap-3 mt-3 sm:mt-4 flex-wrap">
+                      <span className="px-2 sm:px-3 md:px-4 py-1 sm:py-1.5 md:py-2 rounded-full bg-emerald-100 text-emerald-700 text-[10px] sm:text-xs md:text-sm font-semibold">
+                        86.60%
+                      </span>
+                      <span className="px-2 sm:px-3 md:px-4 py-1 sm:py-1.5 md:py-2 rounded-full bg-gray-100 text-gray-700 text-[10px] sm:text-xs md:text-sm">
+                        2021
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ===== ACHIEVEMENTS ===== */}
-<section id="achievements" className="achievements-section">
-  <h2 className="section-title gradient-text text-center">🏆 Achievements</h2>
-  <p className="section-sub text-center">Academic excellence & project milestones</p>
-  <div className="achievements-grid">
-    
-    {/* Achievement 1 - SGPA */}
-    <div className="achievement-card">
-      <div className="achievement-icon trophy">
-        <i className="fas fa-trophy"></i>
-      </div>
-      <div className="achievement-content">
-        <h4>🏅 Academic Excellence</h4>
-        <p>Achieved <strong>9.38 SGPA</strong> in the 6th Semester of B.Tech Engineering</p>
-      </div>
-    </div>
-
-    {/* Achievement 2 - Full Stack Projects */}
-    <div className="achievement-card">
-      <div className="achievement-icon code">
-        <i className="fas fa-code"></i>
-      </div>
-      <div className="achievement-content">
-        <h4>💻 Full-Stack Development</h4>
-        <p>Built multiple <strong>Full-Stack Web Applications</strong> using the MERN Stack</p>
-      </div>
-    </div>
-
-    {/* Achievement 3 - Web & IoT Projects */}
-    <div className="achievement-card">
-      <div className="achievement-icon iot">
-        <i className="fas fa-microchip"></i>
-      </div>
-      <div className="achievement-content">
-        <h4>🚀 Project Development</h4>
-        <p>Developed projects in <strong>Web Development and Industrial IoT</strong> domains</p>
-      </div>
-    </div>
-
-    {/* Achievement 4 - Skills */}
-    <div className="achievement-card">
-      <div className="achievement-icon learning">
-        <i className="fas fa-graduation-cap"></i>
-      </div>
-      <div className="achievement-content">
-        <h4>📚 Continuous Learning</h4>
-        <p>Improving skills in <strong>Java, DSA, React.js, Node.js, Express.js, and MongoDB</strong></p>
-      </div>
-    </div>
-
-    {/* Achievement 5 - Career Preparation */}
-    <div className="achievement-card">
-      <div className="achievement-icon career">
-        <i className="fas fa-rocket"></i>
-      </div>
-      <div className="achievement-content">
-        <h4>🌱 Career Readiness</h4>
-        <p>Actively preparing for <strong>Software Development and Full-Stack Development</strong> career opportunities</p>
-      </div>
-    </div>
-
-  </div>
-</section>
-
       {/* ===== CONTACT ===== */}
-      <section id="contact" className="contact-section">
-        <div className="contact-header">
-          <h2 className="section-title gradient-text text-center">Get In Touch</h2>
-          <p className="section-sub text-center">Have a question or want to work together? Let's connect!</p>
-        </div>
-        
-        <div className="contact-wrapper">
-          <div className="contact-info-card">
-            <h3 className="contact-info-title">
-              <i className="fas fa-paper-plane" style={{ marginRight: '10px', color: '#818cf8' }}></i>
-              Contact Information
-            </h3>
-            <p className="contact-info-desc">
-              I'm always open to new opportunities, collaborations, or just a friendly chat. 
-              Feel free to reach out through any of these channels.
+      <section id="contact" className="min-h-[85vh] lg:min-h-screen bg-slate-50 scroll-mt-16 py-6 sm:py-8 md:py-10">
+        <div className="max-w-[1200px] w-[92%] mx-auto">
+          <div className="text-center mb-6 sm:mb-8 md:mb-10">
+            <span className="inline-flex items-center px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-blue-100 text-blue-600 text-[10px] sm:text-xs font-semibold mb-1.5 sm:mb-2">
+              <i className="fas fa-phone-alt mr-1 sm:mr-1.5"></i>
+              Contact
+            </span>
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900">
+              Get In Touch
+            </h2>
+            <p className="text-gray-500 text-sm sm:text-base mt-1">
+              Have a question or want to work together? Let's connect!
             </p>
-            
-            <div className="contact-details">
-              <div className="contact-detail-item">
-                <div className="contact-detail-icon">
-                  <i className="fas fa-envelope"></i>
-                </div>
-                <div className="contact-detail-text">
-                  <span className="contact-detail-label">Email</span>
-                  <a href="mailto:swejaltembhare044@gmail.com" className="contact-detail-value">
-                    swejaltembhare044@gmail.com
-                  </a>
-                </div>
-              </div>
-              
-              <div className="contact-detail-item">
-                <div className="contact-detail-icon">
-                  <i className="fab fa-linkedin-in"></i>
-                </div>
-                <div className="contact-detail-text">
-                  <span className="contact-detail-label">LinkedIn</span>
-                  <a href="https://www.linkedin.com/in/swejal-tembhare-6ab612417" target="_blank" rel="noopener noreferrer" className="contact-detail-value">
-                    linkedin.com/in/swejal
-                  </a>
-                </div>
-              </div>
-              
-              <div className="contact-detail-item">
-                <div className="contact-detail-icon">
-                  <i className="fab fa-github"></i>
-                </div>
-                <div className="contact-detail-text">
-                  <span className="contact-detail-label">GitHub</span>
-                  <a href="https://github.com/Swejaltembhare" target="_blank" rel="noopener noreferrer" className="contact-detail-value">
-                    github.com/Swejaltembhare
-                  </a>
-                </div>
-              </div>
-              
-              <div className="contact-detail-item">
-                <div className="contact-detail-icon">
-                  <i className="fas fa-map-marker-alt"></i>
-                </div>
-                <div className="contact-detail-text">
-                  <span className="contact-detail-label">Location</span>
-                  <span className="contact-detail-value">Nagpur, India</span>
-                </div>
-              </div>
-            </div>
-            
-            <div className="contact-status">
-              <span className="status-dot"></span>
-              <span className="status-text">Available for opportunities</span>
-            </div>
           </div>
 
-          <div className="contact-form-card">
-            <h3 className="contact-form-title">Send a Message</h3>
-            <form className="contact-form" onSubmit={handleSubmit} ref={formRef}>
-              <div className="form-row">
-                <div className="form-group">
-                  <label htmlFor="name">
-                    <i className="fas fa-user" style={{ marginRight: '6px', color: '#818cf8' }}></i>
-                    Full Name
-                  </label>
-                  <input 
-                    type="text" 
-                    name="name"
-                    id="name"
-                    placeholder="John Doe" 
-                    value={formData.name}
-                    onChange={handleChange}
-                    required 
-                  />
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.2fr] gap-6 sm:gap-6 md:gap-8 items-stretch">
+            {/* Contact Info Card */}
+            <div className="group relative bg-white rounded-2xl p-4 sm:p-5 md:p-6 border border-gray-200 transition-all duration-500 hover:border-purple-400 hover:shadow-2xl hover:shadow-purple-100 hover:-translate-y-1 flex flex-col">
+              <div className="absolute -inset-0.5 bg-gradient-to-r from-blue-400 to-purple-400 rounded-2xl opacity-0 group-hover:opacity-20 blur-xl transition-all duration-500 -z-10"></div>
+
+              <div className="flex items-center gap-2.5 sm:gap-3 mb-3 sm:mb-4">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center bg-gradient-to-br from-blue-50 to-purple-50 rounded-xl border border-blue-200 text-blue-600 text-sm sm:text-base">
+                  <i className="fas fa-paper-plane"></i>
                 </div>
-                
-                <div className="form-group">
-                  <label htmlFor="email">
-                    <i className="fas fa-envelope" style={{ marginRight: '6px', color: '#818cf8' }}></i>
-                    Email Address
-                  </label>
-                  <input 
-                    type="email" 
-                    name="email"
-                    id="email"
-                    placeholder="john@example.com" 
-                    value={formData.email}
-                    onChange={handleChange}
-                    required 
-                  />
+                <div>
+                  <h3 className="text-sm sm:text-base md:text-lg font-bold text-gray-800">Contact Information</h3>
+                  <p className="text-gray-400 text-[8px] sm:text-[10px] uppercase tracking-wider font-semibold">Let's connect</p>
                 </div>
               </div>
-              
-              <div className="form-group">
-                <label htmlFor="subject">
-                  <i className="fas fa-tag" style={{ marginRight: '6px', color: '#818cf8' }}></i>
-                  Subject
-                </label>
-                <input 
-                  type="text" 
-                  name="subject"
-                  id="subject"
-                  placeholder="Project Collaboration" 
-                  value={formData.subject}
-                  onChange={handleChange}
-                />
-              </div>
-              
-              <div className="form-group">
-                <label htmlFor="message">
-                  <i className="fas fa-comment" style={{ marginRight: '6px', color: '#818cf8' }}></i>
-                  Message
-                </label>
-                <textarea 
-                  name="message"
-                  id="message"
-                  rows="5" 
-                  placeholder="Tell me about your project, idea, or opportunity..."
-                  value={formData.message}
-                  onChange={handleChange}
-                  required
-                ></textarea>
-              </div>
-              
-              <button type="submit" className="btn btn-primary submit-btn" disabled={isLoading}>
-                <i className="fas fa-paper-plane" style={{ marginRight: '10px' }}></i>
-                {isLoading ? 'Sending...' : 'Send Message'}
-              </button>
-              
-              {formStatus === 'success' && (
-                <div className="form-success">
-                  <i className="fas fa-check-circle"></i>
-                  Message sent successfully! I'll get back to you soon.
-                </div>
-              )}
-              
-              {formStatus === 'error' && (
-                <div className="form-error">
-                  <i className="fas fa-exclamation-circle"></i>
-                  Please fill in all required fields.
-                </div>
-              )}
-              
-              <p className="form-footer-text">
-                <i className="fas fa-lock" style={{ marginRight: '6px', fontSize: '0.8rem' }}></i>
-                Your information will never be shared with third parties.
+
+              <p className="text-gray-600 text-xs sm:text-sm leading-relaxed mb-4 sm:mb-5 border-l-2 border-purple-400 pl-2.5 sm:pl-3">
+                I'm always open to new opportunities, collaborations, or just a friendly chat.
+                Feel free to reach out through any of these channels.
               </p>
-            </form>
+
+              <div className="flex flex-col gap-1.5 sm:gap-2 flex-1">
+                <a href="mailto:aartithakur5991@gmail.com" className="group/item flex items-center gap-2 sm:gap-3 p-2 sm:p-2.5 bg-gray-50 rounded-xl border border-gray-200 transition-all duration-300 hover:border-purple-400 hover:bg-white hover:shadow-lg hover:shadow-purple-100">
+                  <div className="w-8 h-8 sm:w-9 sm:h-9 min-w-[2rem] sm:min-w-[2.25rem] flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl text-indigo-600 text-xs sm:text-sm transition-all duration-300 group-hover/item:scale-110">
+                    <i className="fas fa-envelope"></i>
+                  </div>
+                  <div className="flex flex-col flex-1 min-w-0">
+                    <span className="text-[8px] sm:text-[10px] uppercase tracking-wider text-gray-400 font-semibold">Email</span>
+                    <span className="text-gray-700 text-[10px] sm:text-xs font-medium hover:text-indigo-600 transition-colors duration-200 truncate">aartithakur5991@gmail.com</span>
+                  </div>
+                  <i className="fas fa-arrow-right text-gray-300 text-[8px] sm:text-[10px] opacity-0 group-hover/item:opacity-100 transition-all duration-300 group-hover/item:translate-x-1 flex-shrink-0"></i>
+                </a>
+
+                <a href="https://www.linkedin.com/in/arti-thakur-4a41aa342/" target="_blank" rel="noopener noreferrer" className="group/item flex items-center gap-2 sm:gap-3 p-2 sm:p-2.5 bg-gray-50 rounded-xl border border-gray-200 transition-all duration-300 hover:border-purple-400 hover:bg-white hover:shadow-lg hover:shadow-purple-100">
+                  <div className="w-8 h-8 sm:w-9 sm:h-9 min-w-[2rem] sm:min-w-[2.25rem] flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl text-indigo-600 text-xs sm:text-sm transition-all duration-300 group-hover/item:scale-110">
+                    <i className="fab fa-linkedin-in"></i>
+                  </div>
+                  <div className="flex flex-col flex-1 min-w-0">
+                    <span className="text-[8px] sm:text-[10px] uppercase tracking-wider text-gray-400 font-semibold">LinkedIn</span>
+                    <span className="text-gray-700 text-[10px] sm:text-xs font-medium hover:text-indigo-600 transition-colors duration-200 truncate">linkedin.com/in/artithakur</span>
+                  </div>
+                  <i className="fas fa-arrow-right text-gray-300 text-[8px] sm:text-[10px] opacity-0 group-hover/item:opacity-100 transition-all duration-300 group-hover/item:translate-x-1 flex-shrink-0"></i>
+                </a>
+
+                <a href="https://github.com/Aaru3453" target="_blank" rel="noopener noreferrer" className="group/item flex items-center gap-2 sm:gap-3 p-2 sm:p-2.5 bg-gray-50 rounded-xl border border-gray-200 transition-all duration-300 hover:border-purple-400 hover:bg-white hover:shadow-lg hover:shadow-purple-100">
+                  <div className="w-8 h-8 sm:w-9 sm:h-9 min-w-[2rem] sm:min-w-[2.25rem] flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl text-indigo-600 text-xs sm:text-sm transition-all duration-300 group-hover/item:scale-110">
+                    <i className="fab fa-github"></i>
+                  </div>
+                  <div className="flex flex-col flex-1 min-w-0">
+                    <span className="text-[8px] sm:text-[10px] uppercase tracking-wider text-gray-400 font-semibold">GitHub</span>
+                    <span className="text-gray-700 text-[10px] sm:text-xs font-medium hover:text-indigo-600 transition-colors duration-200 truncate">github.com/artithakur</span>
+                  </div>
+                  <i className="fas fa-arrow-right text-gray-300 text-[8px] sm:text-[10px] opacity-0 group-hover/item:opacity-100 transition-all duration-300 group-hover/item:translate-x-1 flex-shrink-0"></i>
+                </a>
+
+                <div className="group/item flex items-center gap-2 sm:gap-3 p-2 sm:p-2.5 bg-gray-50 rounded-xl border border-gray-200 transition-all duration-300 hover:border-purple-400 hover:bg-white hover:shadow-lg hover:shadow-purple-100">
+                  <div className="w-8 h-8 sm:w-9 sm:h-9 min-w-[2rem] sm:min-w-[2.25rem] flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl text-indigo-600 text-xs sm:text-sm transition-all duration-300 group-hover/item:scale-110">
+                    <i className="fas fa-map-marker-alt"></i>
+                  </div>
+                  <div className="flex flex-col flex-1 min-w-0">
+                    <span className="text-[8px] sm:text-[10px] uppercase tracking-wider text-gray-400 font-semibold">Location</span>
+                    <span className="text-gray-700 text-[10px] sm:text-xs font-medium">Nagpur, India</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 sm:py-2 bg-emerald-50 border border-emerald-200 rounded-full mt-3 sm:mt-4 self-start transition-all duration-300 hover:bg-emerald-100">
+                <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span className="text-emerald-600 text-[10px] sm:text-xs font-medium">Available for opportunities</span>
+              </div>
+            </div>
+
+            {/* Contact Form Card */}
+            <div className="group relative bg-white rounded-2xl p-4 sm:p-5 md:p-6 border border-gray-200 transition-all duration-500 hover:border-purple-400 hover:shadow-2xl hover:shadow-purple-100 hover:-translate-y-1 flex flex-col">
+              <div className="absolute -inset-0.5 bg-gradient-to-r from-blue-400 to-purple-400 rounded-2xl opacity-0 group-hover:opacity-20 blur-xl transition-all duration-500 -z-10"></div>
+
+              <div className="flex items-center gap-2.5 sm:gap-3 mb-4 sm:mb-5">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center bg-gradient-to-br from-blue-50 to-purple-50 rounded-xl border border-blue-200 text-blue-600 text-sm sm:text-base">
+                  <i className="fas fa-comment-dots"></i>
+                </div>
+                <div>
+                  <h3 className="text-sm sm:text-base md:text-lg font-bold text-gray-800">Send a Message</h3>
+                  <p className="text-gray-400 text-[8px] sm:text-[10px] uppercase tracking-wider font-semibold">I'll respond within 24 hours</p>
+                </div>
+              </div>
+
+              <form className="flex flex-col gap-2.5 sm:gap-3 flex-1" onSubmit={handleSubmit} ref={formRef}>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+                  <div className="flex flex-col gap-0.5 sm:gap-1">
+                    <label htmlFor="name" className="text-[10px] sm:text-xs font-medium text-gray-700">
+                      <i className="fas fa-user mr-1 text-indigo-500"></i>
+                      Full Name <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      name="name"
+                      id="name"
+                      placeholder="Arti Thakur"
+                      value={formData.name}
+                      onChange={handleChange}
+                      required
+                      className="w-full bg-gray-50 border border-gray-200 rounded-xl px-2.5 sm:px-3 py-2 sm:py-2.5 text-gray-700 font-sans text-xs sm:text-sm transition-all duration-300 focus:outline-none focus:border-purple-400 focus:ring-2 focus:ring-purple-200 focus:shadow-lg focus:shadow-purple-50 placeholder:text-gray-400"
+                    />
+                  </div>
+
+                  <div className="flex flex-col gap-0.5 sm:gap-1">
+                    <label htmlFor="email" className="text-[10px] sm:text-xs font-medium text-gray-700">
+                      <i className="fas fa-envelope mr-1 text-indigo-500"></i>
+                      Email <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="email"
+                      name="email"
+                      id="email"
+                      placeholder="artithakur@example.com"
+                      value={formData.email}
+                      onChange={handleChange}
+                      required
+                      className="w-full bg-gray-50 border border-gray-200 rounded-xl px-2.5 sm:px-3 py-2 sm:py-2.5 text-gray-700 font-sans text-xs sm:text-sm transition-all duration-300 focus:outline-none focus:border-purple-400 focus:ring-2 focus:ring-purple-200 focus:shadow-lg focus:shadow-purple-50 placeholder:text-gray-400"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-0.5 sm:gap-1">
+                  <label htmlFor="subject" className="text-[10px] sm:text-xs font-medium text-gray-700">
+                    <i className="fas fa-tag mr-1 text-indigo-500"></i>
+                    Subject
+                  </label>
+                  <input
+                    type="text"
+                    name="subject"
+                    id="subject"
+                    placeholder="Project Collaboration"
+                    value={formData.subject}
+                    onChange={handleChange}
+                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-2.5 sm:px-3 py-2 sm:py-2.5 text-gray-700 font-sans text-xs sm:text-sm transition-all duration-300 focus:outline-none focus:border-purple-400 focus:ring-2 focus:ring-purple-200 focus:shadow-lg focus:shadow-purple-50 placeholder:text-gray-400"
+                  />
+                </div>
+
+                <div className="flex flex-col gap-0.5 sm:gap-1">
+                  <label htmlFor="message" className="text-[10px] sm:text-xs font-medium text-gray-700">
+                    <i className="fas fa-comment mr-1 text-indigo-500"></i>
+                    Message <span className="text-red-500">*</span>
+                  </label>
+                  <textarea
+                    name="message"
+                    id="message"
+                    rows="3"
+                    placeholder="Tell me about your project, idea, or opportunity..."
+                    value={formData.message}
+                    onChange={handleChange}
+                    required
+                    className="w-full bg-gray-50 border border-gray-200 rounded-xl px-2.5 sm:px-3 py-2 sm:py-2.5 text-gray-700 font-sans text-xs sm:text-sm transition-all duration-300 focus:outline-none focus:border-purple-400 focus:ring-2 focus:ring-purple-200 focus:shadow-lg focus:shadow-purple-50 placeholder:text-gray-400 resize-y min-h-[60px] sm:min-h-[70px] max-h-[100px] sm:max-h-[120px]"
+                  ></textarea>
+                </div>
+
+                <button
+                  type="submit"
+                  className="group/btn relative w-full inline-flex items-center justify-center px-4 sm:px-6 py-2 sm:py-2.5 rounded-xl font-semibold transition-all duration-300 bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg shadow-blue-200 hover:shadow-xl hover:shadow-purple-300 hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-purple-400 focus:ring-offset-2 focus:ring-offset-white disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none overflow-hidden text-xs sm:text-sm"
+                  disabled={isLoading}
+                >
+                  <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-purple-600 to-pink-600 opacity-0 group-hover/btn:opacity-100 transition-opacity duration-500"></span>
+                  <span className="relative flex items-center justify-center gap-1.5 sm:gap-2">
+                    <i className={`fas ${isLoading ? 'fa-spinner fa-spin' : 'fa-paper-plane'}`}></i>
+                    {isLoading ? 'Sending...' : 'Send Message'}
+                  </span>
+                </button>
+
+                {formStatus === 'success' && (
+                  <div className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 sm:py-2 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-600 animate-fade-in text-[10px] sm:text-sm">
+                    <i className="fas fa-check-circle"></i>
+                    <span>Message sent successfully!</span>
+                  </div>
+                )}
+
+                {formStatus === 'error' && (
+                  <div className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 sm:py-2 bg-red-50 border border-red-200 rounded-xl text-red-600 animate-fade-in text-[10px] sm:text-sm">
+                    <i className="fas fa-exclamation-circle"></i>
+                    <span>Please fill in all required fields.</span>
+                  </div>
+                )}
+
+                <p className="text-center text-gray-400 text-[8px] sm:text-[10px] flex items-center justify-center gap-1 sm:gap-1.5">
+                  <i className="fas fa-lock text-[6px] sm:text-[8px]"></i>
+                  Your information will never be shared with third parties.
+                </p>
+              </form>
+            </div>
           </div>
         </div>
       </section>
 
       {/* ===== FOOTER ===== */}
-      <footer>  
-        <div className="footer-bottom">
-          <p>© 2026 Swejal Tembhare</p>
+      <footer className="relative border-t-2 border-slate-400 bg-gradient-to-b from-white to-slate-50 overflow-hidden">
+        <div className="absolute -top-20 left-0 w-48 sm:w-72 h-48 sm:h-72 bg-blue-200/20 rounded-full blur-3xl"></div>
+        <div className="absolute -bottom-20 right-0 w-48 sm:w-72 h-48 sm:h-72 bg-purple-200/20 rounded-full blur-3xl"></div>
+        <div className="relative max-w-[1200px] w-[92%] mx-auto py-8 sm:py-10">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 md:gap-10 items-center">
+            <div className="text-center md:text-left">
+              <div className="flex items-center justify-center md:justify-start gap-2.5 sm:gap-3 mb-2 sm:mb-3">
+                <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 text-white flex items-center justify-center text-lg sm:text-xl font-bold shadow-lg">
+                  AT
+                </div>
+                <div>
+                  <h3 className="text-lg sm:text-xl md:text-2xl font-bold text-slate-900">
+                    Arti Thakur
+                  </h3>
+                  <p className="text-[10px] sm:text-xs md:text-sm text-slate-500">
+                    Full Stack Developer
+                  </p>
+                </div>
+              </div>
+              <p className="text-slate-600 leading-6 sm:leading-7 text-xs sm:text-sm md:text-base max-w-sm mx-auto md:mx-0">
+                Passionate about building scalable web applications,
+                solving real-world problems, and continuously learning
+                modern technologies.
+              </p>
+            </div>
+
+            <div className="text-center">
+              <h4 className="font-semibold text-slate-900 mb-3 sm:mb-4 text-sm sm:text-base">
+                Quick Links
+              </h4>
+              <div className="flex flex-wrap justify-center gap-3 sm:gap-4 md:gap-5 text-slate-600 text-xs sm:text-sm md:text-base">
+                <a href="#about" className="hover:text-blue-600 transition">About</a>
+                <a href="#skills" className="hover:text-blue-600 transition">Skills</a>
+                <a href="#projects" className="hover:text-blue-600 transition">Projects</a>
+                <a href="#education" className="hover:text-blue-600 transition">Education</a>
+                <a href="#contact" className="hover:text-blue-600 transition">Contact</a>
+              </div>
+            </div>
+
+            {/* Right */}
+            <div className="text-center md:text-right">
+              <h4 className="font-semibold text-slate-900 mb-3 sm:mb-4 text-sm sm:text-base">
+                Connect With Me
+              </h4>
+              <div className="flex justify-center md:justify-end gap-3 sm:gap-4">
+                <a
+                  href="https://github.com/Aaru3453"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="w-9 h-9 sm:w-10 sm:h-10 md:w-11 md:h-11 rounded-xl bg-white border border-slate-200 shadow hover:shadow-lg hover:-translate-y-1 transition flex items-center justify-center text-slate-700 hover:text-black"
+                >
+                  <i className="fab fa-github text-base sm:text-lg md:text-xl"></i>
+                </a>
+
+                <a
+                  href="https://www.linkedin.com/in/arti-thakur-4a41aa342/"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="w-9 h-9 sm:w-10 sm:h-10 md:w-11 md:h-11 rounded-xl bg-white border border-slate-200 shadow hover:shadow-lg hover:-translate-y-1 transition flex items-center justify-center text-blue-600"
+                >
+                  <i className="fab fa-linkedin-in text-base sm:text-lg md:text-xl"></i>
+                </a>
+
+                <a
+                  href="mailto:aartithakur5991@gmail.com"
+                  className="w-9 h-9 sm:w-10 sm:h-10 md:w-11 md:h-11 rounded-xl bg-white border border-slate-200 shadow hover:shadow-lg hover:-translate-y-1 transition flex items-center justify-center text-red-500"
+                >
+                  <i className="fas fa-envelope text-base sm:text-lg md:text-xl"></i>
+                </a>
+              </div>
+              <p className="mt-3 sm:mt-5 text-[10px] sm:text-xs md:text-sm text-slate-500">
+                Open to Internship Opportunities
+              </p>
+            </div>
+          </div>
+
+          {/* Bottom */}
+          <div className="mt-8 sm:mt-10 pt-5 sm:pt-6 border-t-2 border-slate-400 flex flex-col md:flex-row items-center justify-between gap-2 sm:gap-3">
+            <p className="text-[10px] sm:text-xs md:text-sm text-slate-500 text-center md:text-left">
+              © {new Date().getFullYear()} <span className="font-semibold text-slate-700">Arti Thakur</span>. All Rights Reserved.
+            </p>
+            <p className="flex items-center justify-center gap-1 text-[10px] sm:text-xs md:text-sm text-slate-500">
+              Designed & Developed with
+              <FaHeart className="text-red-500 text-xs sm:text-sm animate-pulse" />
+              using React + Tailwind CSS
+            </p>
+          </div>
         </div>
       </footer>
 
